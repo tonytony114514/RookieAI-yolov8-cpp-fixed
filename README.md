@@ -1,112 +1,71 @@
-# RookieAI_yolov8_V3
+# RookieAI-yolov8 · C++ 版（DirectML）修复分支
 
-> [!IMPORTANT]
-> 使用前请先阅读[参数解释文档](Parameter_explanation.md)
+本仓库是 [RookieAI_yolov8](https://github.com/Passer1072/RookieAI_yolov8) 的 C++ 移植版（`cpp/`）的一个**修复快照**：
+把「C++ 版识别不到人 / 识别框不跟随」这个长期问题定位到根因并修掉，另外补齐模型解析、抓屏可靠性与排查工具。
 
-加入**Discord**获取最新消息！
-[![Static Badge](https://img.shields.io/badge/Discord-Join_Discord-36C9BB?logo=discord&logoSize=auto&label=%20)
-](https://discord.gg/vtgbfy2afb)
+> 给下一个接手的人/AI：**先读 [`cpp/HANDOFF_NEXT_AI.md`](cpp/HANDOFF_NEXT_AI.md)**，那里写了上一轮排障的错误结论、真凶、以及「三角洲专用模型怎么接进来」。
 
-> [!NOTE]
-> 前言：为什么不提供直接打包成型的软件？
->
-> 每个程序都有独立的特征码，如果大家都使用同一个程序，一旦其中一个人被BAN其他人会被联BAN。所以鼓励大家自行修改部分代码并自行打包即可避免此类情况发生。
->
-> ~~其实不打包直接跑源码也行~~
+## 核心修复
 
-## 版本要求
+`cpp/src/ais.cpp` 的 `Engine::Run()` 用了 Ort 的 IoBinding，却（1）从不重新 `BindInput`、（2）从不 `SynchronizeOutputs()`。
+DirectML 侧的输入显存因此永远停在第一帧张量上：
 
-| Version | Python |
-|---------|--------|
-| `2.4.3或更早`   | 3.7+   |
-| `2.4.4.2+`   | 3.10-3.13   |
+- 启动时画面里没人 → 之后**永远 0 框**（表现为「识别不到人」）
+- 启动时画面里有人 → 框**永远冻在第一帧位置**（表现为「图像动、框不动」）
 
-> [!warning]
-> 
-> 由于缺失依赖文件，`kmNet` 移动方式在3.14及以上版本不可用
+修法：每帧重建输入 `Value` 并重新绑定，`Run()` 之后同步输出。同时附带：
 
-## 使用方法
+- 模型解析链 `ResolveModelPath()`（settings → `..\` → `exe\models\` → `models\` → 旧默认路径），全失败时逐条打印并退出，不再静默用坏模型
+- 非 320 输入自动回退内置 320 模型（整条管线按 320 写死）
+- COCO(80 类) 模型自动把 `target_class` 收窄成 `{0}`（老配置的类 1 在 COCO 里是 bicycle）
+- 抓屏：`AcquireNextFrame` 超时 2ms → 6ms，超时走 GDI `BitBlt` 兜底，`DXGI_ERROR_ACCESS_LOST` 时重建 duplication
+- `--trace`：每 5 帧打印 `框数 / 最高分 / 亮度 / 首框中心 / 复用次数`，排障第一入口
 
-1. 使用以下代码获取本代码需要的库与Pytorch库
+## 效果
 
-**✨ 超高速无痛下载 ✨**
-   
+![effect](cpp/shots/effect_zoom.png)
 
-```shell
-poetry install
-poetry run pip install torch torchvision torchaudio -f https://mirror.sjtu.edu.cn/pytorch-wheels/torch_stable.html --no-index
+## 构建
+
+```bat
+cd cpp
+build.bat
 ```
 
-**海外用户请使用以下命令**
+依赖（本机实测组合）：
 
-```shell
-poetry install
-poetry run pip install torch torchvision torchaudio -f https://download.pytorch.org/whl/torch_stable.html --no-index
+| 组件 | 版本 / 位置 |
+| --- | --- |
+| zig | 0.13.0 → `cpp\.deps\zig\zig.exe` |
+| ONNX Runtime | `Microsoft.ML.OnnxRuntime.DirectML 1.20.1`（头文件进 `.deps\ort\build\native\include`，`onnxruntime.dll` 放 `cpp\`） |
+| DirectML | 系统自带 `C:\Windows\System32\DirectML.dll` |
+| 模型 | `cpp\models\yolov8n_320.onnx`（由仓库根 `yolov8n.pt` 用 `cpp\tools\export_320.py` 导出） |
+
+## 换成自己的模型（例如三角洲专用模型）
+
+```bat
+:: 方式一：直接放成这个名字
+copy 你的模型.onnx cpp\models\yolov8n_320.onnx
+:: 方式二：保留原名，指定路径
+ais.exe --model models\你的模型.onnx
+:: 方式三：写进 Data\settings.json 的 "model_file"
 ```
 
-2. 你还需要一个自己的模型（目前支持.pt/.engine/.onnx/.trt模型），如果没有可暂时使用ultralytics官方模型
+**硬条件**：输入 `1x3x320x320` float32、0–1 归一化、无 letterbox；类别 0=身体、1=头。
+模型没生效会在日志里看到 `[模型] 输入 640x640，C++ 管线只支持 320`（此时程序回退内置 320 模型）。
+不是 320 的话，要么用 `export_320.py` 重新导出成 320，要么按交接文档第 5 节把管线改成动态尺寸。
 
-3. **当未找到模型时会自动下载YOLOv8n模型**，你也可以⬇️
+## 验证
 
-访问[YOLOv8GitHub界面](https://docs.ultralytics.com/)获取更多官方yolov8模型以快速开始
-
-访问[ultralytics官网](https://docs.ultralytics.com/)查看官方网站帮助文档
-
-4. 运行
-
-在脚本所在目录打开终端，键入以下内容并回车
-```shell
-poetry run python RookieAI.py
+```bat
+ais.exe --bmp tools\sample_game.bmp --no-aim --no-overlay   :: 离线单图，应解出 2 个框(0.906 / 0.726)
+ais.exe --no-aim --trace                                    :: 实时，50-66FPS / 推 11-14ms / 框 2
+tests_decode.exe & tests_aim.exe                            :: 单元测试
 ```
 
-## 关于模型文件
+判定表见 [`cpp/HANDOFF_NEXT_AI.md`](cpp/HANDOFF_NEXT_AI.md) 第 4 节。
 
-建议自行训练
+## 说明
 
-学习资料：
-[Bilibili](https://search.bilibili.com/all?keyword=%E5%A6%82%E4%BD%95%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B&from_source=webtop_search&spm_id_from=333.1007&search_source=5) or [YouTube](https://www.youtube.com/results?search_query=how+to+train+yolov8+model)
-
-V3.0预告
-
-![V3.0](images/V3.png)
-
-3.0版本注重使用多线程进行优化，理论上可以提升截图效率与推理效率，但是可能会导致延迟问题。当然也提供原始的单进程推理模式可供选择。
-
-该版本从底层代码到UI界面进行了完全重构，多线程也可以带来更多使用上的优化，例如可随意调整鼠标移动的频率，不再受到推理帧数的限制等。目前测试主系统空载YOLO使用YOLO11n模型推理的帧数从55提升到了80，有明显提升。配合独立的鼠标移动进程，理论上可以带来不错的使用体验。
-
-
-对电脑配置的要求也会有一定程度的降低。代码目前处于早期开发阶段，未集成Aimbot等基础功能，开发进度与源代码请稍后关注对应文档。
-
-**推荐使用Atlas游戏系统配合boosterX性能优化软件获得更好体验**
-
-[AtlasOS](https://atlasos.net/)对 Windows 进行修改，专为游戏玩家设计。具有更高的游戏帧率和更低的延迟。同时在此系统上使用RookieAI可更高效的利用GPU资源得到更高的推理帧率。
-
-[boosterX](https://boosterx.org/en/)是一款系统优化软件，优化Windows，降低延迟、提高 FPS。在AtlasOS系统上使用可进一步进行优化。
-
-配置单：
-截图模式:mss  截图高/宽:320  显卡:RTX4080M  模型:YOLOv8s_TheFinals_teammate_enemy_04.engine
-
-原版windows空载运行RookieAI2.4.3 对比 AtlasOS 空载运行RookieAI2.4.3：
-
-### ✅✅✅注意✅✅✅
-
-此项目最初目的为Apex的Aimbot，未考虑其他游戏，可能会出现因反作弊禁止WIN32移动方式而无法使用的情况！
-
-已知游戏：**VALORANT**
-
-面对日益增多的配置文件参数，我新建了参数解释文档，里面介绍了配置文件内所有参数的信息，前往[参数解释文档](Parameter_explanation.md)查看。
-
-❗V3支持KmBoxNet，VALORANT确认可用
- 
-**🎉🎉🎉非常感谢由RicardoJoaquim提供的英文特别版本🎉🎉🎉**
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Passer1072/RookieAI_yolov8)](https://star-history.com/#Passer1072/RookieAI_yolov8)
-
-### 更新日志：
-
-[已迁移](CHANGELOG.md)
-
-___
-Current latest version: ###
+- 本分支只改了 `cpp/`（Python 侧的 `RookieAI.py`、`Module/`、`Utils/`、`UI/` 未改动）。
+- 未上传：`.deps/`（512MB 工具链）、`*.exe/*.pdb/*.lib`、`*.log/*.out`、`*.bmp`、`.github/workflows/`（OAuth token 缺 workflow scope）。
