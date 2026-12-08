@@ -1,0 +1,21 @@
+# ç¼–è¯‘äº§ç‰©
+ais.exe
+aisgui.exe
+probe.exe
+tests_decode.exe
+*.pdb
+*.obj
+*.ilk
+*.log
+
+# å·¥å…·é“¾ï¼ˆæœ¬åœ°ä¸‹è½½ï¼Œzig + ORTï¼Œä¸å…¥åº“ï¼‰
+.deps/
+
+# è¿è¡ŒæœŸåƒåœ¾
+dump_input.bin
+dump_output.bin
+dump_meta.txt
+cap_*.bmp
+_*
+# ÔËĞĞÊ± DLL£¨À´×Ô NuGet microsoft.ml.onnxruntime.directml£¬Ìå»ı´ó²»Èë¿â£©
+*.dll

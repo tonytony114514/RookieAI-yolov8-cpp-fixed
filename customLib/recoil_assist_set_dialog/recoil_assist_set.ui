@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Dialog</class>
+ <widget class="QDialog" name="Dialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x><y>0</y><width>420</width><height>556</height>
+   </rect>
+  </property>
+  <property name="windowTitle"><string>辅助压枪设置</string></property>
+  <widget class="QLabel" name="titleLabel">
+   <property name="geometry"><rect><x>140</x><y>10</y><width>140</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>13</pointsize></font></property>
+   <property name="text"><string>辅助压枪参数</string></property>
+   <property name="alignment"><set>Qt::AlignCenter</set></property>
+  </widget>
+  <!-- 后坐力方案：保存 / 载入 / 删除 -->
+  <widget class="QLabel" name="labelProfile">
+   <property name="geometry"><rect><x>30</x><y>50</y><width>50</width><height>28</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>10</pointsize></font></property>
+   <property name="text"><string>方案：</string></property>
+  </widget>
+  <widget class="QComboBox" name="profileCombo">
+   <property name="geometry"><rect><x>78</x><y>50</y><width>152</width><height>28</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>10</pointsize></font></property>
+   <property name="toolTip"><string>选一个方案就套用它的参数；参数在下面对应滑块里会跟着变</string></property>
+  </widget>
+  <widget class="QPushButton" name="profileSaveButton">
+   <property name="geometry"><rect><x>238</x><y>50</y><width>56</width><height>28</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>10</pointsize></font></property>
+   <property name="text"><string>保存</string></property>
+   <property name="toolTip"><string>把当前四项参数存成一个方案（同名会覆盖）</string></property>
+  </widget>
+  <widget class="QPushButton" name="profileDeleteButton">
+   <property name="geometry"><rect><x>300</x><y>50</y><width>56</width><height>28</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>10</pointsize></font></property>
+   <property name="text"><string>删除</string></property>
+   <property name="toolTip"><string>删除下拉框里选中的方案</string></property>
+  </widget>
+  <!-- 压枪强度 -->
+  <widget class="QLabel" name="labelStrength">
+   <property name="geometry"><rect><x>30</x><y>100</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>下拉强度：</string></property>
+  </widget>
+  <widget class="QSlider" name="recoilStrengthSlider">
+   <property name="geometry"><rect><x>160</x><y>106</y><width>180</width><height>20</height></rect></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="minimum"><number>0</number></property>
+   <property name="maximum"><number>120</number></property>
+  </widget>
+  <widget class="QLCDNumber" name="recoilStrengthNumber">
+   <property name="geometry"><rect><x>350</x><y>102</y><width>50</width><height>24</height></rect></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="segmentStyle"><enum>QLCDNumber::Flat</enum></property>
+   <property name="smallDecimalPoint"><bool>true</bool></property>
+   <property name="digitCount"><number>3</number></property>
+  </widget>
+  <!-- 随机抖动 -->
+  <widget class="QLabel" name="labelJitter">
+   <property name="geometry"><rect><x>30</x><y>160</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>水平抖动(px)：</string></property>
+  </widget>
+  <widget class="QSlider" name="jitterSlider">
+   <property name="geometry"><rect><x>160</x><y>166</y><width>180</width><height>20</height></rect></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="minimum"><number>0</number></property>
+   <property name="maximum"><number>40</number></property>
+  </widget>
+  <widget class="QLCDNumber" name="jitterNumber">
+   <property name="geometry"><rect><x>350</x><y>162</y><width>50</width><height>24</height></rect></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="segmentStyle"><enum>QLCDNumber::Flat</enum></property>
+  </widget>
+  <!-- 开火后延迟 -->
+  <widget class="QLabel" name="labelDelay">
+   <property name="geometry"><rect><x>30</x><y>220</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>延迟下压(ms)：</string></property>
+  </widget>
+  <widget class="QSlider" name="startDelaySlider">
+   <property name="geometry"><rect><x>160</x><y>226</y><width>180</width><height>20</height></rect></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="minimum"><number>0</number></property>
+   <property name="maximum"><number>500</number></property>
+  </widget>
+  <widget class="QLCDNumber" name="startDelayNumber">
+   <property name="geometry"><rect><x>350</x><y>222</y><width>50</width><height>24</height></rect></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="segmentStyle"><enum>QLCDNumber::Flat</enum></property>
+  </widget>
+  <!-- 下拉角度 -->
+  <widget class="QLabel" name="labelAngle">
+   <property name="geometry"><rect><x>30</x><y>280</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>下拉角度(°)：</string></property>
+  </widget>
+  <widget class="QSlider" name="angleSlider">
+   <property name="geometry"><rect><x>160</x><y>286</y><width>180</width><height>20</height></rect></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="minimum"><number>-60</number></property>
+   <property name="maximum"><number>60</number></property>
+   <property name="value"><number>0</number></property>
+   <property name="tickPosition"><enum>QSlider::TicksBelow</enum></property>
+   <property name="tickInterval"><number>30</number></property>
+  </widget>
+  <widget class="QLCDNumber" name="angleNumber">
+   <property name="geometry"><rect><x>350</x><y>282</y><width>50</width><height>24</height></rect></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="segmentStyle"><enum>QLCDNumber::Flat</enum></property>
+  </widget>
+  <!-- 压枪开关热键 -->
+  <widget class="QLabel" name="labelHotkey">
+   <property name="geometry"><rect><x>30</x><y>340</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>开关热键：</string></property>
+  </widget>
+  <widget class="QPushButton" name="recoilHotkeyButton">
+   <property name="geometry"><rect><x>160</x><y>342</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>10</pointsize></font></property>
+   <property name="text"><string>VK_F8</string></property>
+  </widget>
+  <widget class="QLabel" name="hotkeyHint">
+   <property name="geometry"><rect><x>286</x><y>340</y><width>116</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>8</pointsize></font></property>
+   <property name="text"><string>点按钮可改键</string></property>
+   <property name="styleSheet"><string>color:#8b90a0;</string></property>
+  </widget>
+  <!-- 底部提示 -->
+  <widget class="QLabel" name="hint">
+   <property name="geometry"><rect><x>30</x><y>386</y><width>360</width><height>160</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>9</pointsize></font></property>
+   <property name="text"><string>提示：下拉强度 = 每 100ms 下拉多少像素（0~30）。步枪 10~20 起步，压不住就加大；
+抖动用于弹道不规则的武器。
+下拉角度：0 = 竖直向下；负 = 往左下，正 = 往右下。
+只在识别到目标时才压枪（目标消失 300ms 后暂停）。</string></property>
+   <property name="wordWrap"><bool>true</bool></property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Dialog</class>
+ <widget class="QDialog" name="Dialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x><y>0</y><width>420</width><height>350</height>
+   </rect>
+  </property>
+  <property name="windowTitle"><string>平滑瞄准设置</string></property>
+  <widget class="QLabel" name="titleLabel">
+   <property name="geometry"><rect><x>140</x><y>10</y><width>140</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>13</pointsize></font></property>
+   <property name="text"><string>平滑瞄准参数</string></property>
+   <property name="alignment"><set>Qt::AlignCenter</set></property>
+  </widget>
+  <!-- 平滑系数 -->
+  <widget class="QLabel" name="labelAlpha">
+   <property name="geometry"><rect><x>30</x><y>70</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>平滑系数 α (EMA)：</string></property>
+  </widget>
+  <widget class="QSlider" name="smoothAlphaSlider">
+   <property name="geometry"><rect><x>160</x><y>76</y><width>180</width><height>20</height></rect></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="minimum"><number>0</number></property>
+   <property name="maximum"><number>100</number></property>
+  </widget>
+  <widget class="QLCDNumber" name="smoothAlphaNumber">
+   <property name="geometry"><rect><x>350</x><y>72</y><width>50</width><height>24</height></rect></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="segmentStyle"><enum>QLCDNumber::Flat</enum></property>
+   <property name="smallDecimalPoint"><bool>true</bool></property>
+   <property name="digitCount"><number>3</number></property>
+  </widget>
+  <!-- 启动死区 -->
+  <widget class="QLabel" name="labelDeadzone">
+   <property name="geometry"><rect><x>30</x><y>140</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>最小启动死区(px)：</string></property>
+  </widget>
+  <widget class="QSlider" name="deadzoneSlider">
+   <property name="geometry"><rect><x>160</x><y>146</y><width>180</width><height>20</height></rect></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="minimum"><number>0</number></property>
+   <property name="maximum"><number>30</number></property>
+  </widget>
+  <widget class="QLCDNumber" name="deadzoneNumber">
+   <property name="geometry"><rect><x>350</x><y>142</y><width>50</width><height>24</height></rect></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="segmentStyle"><enum>QLCDNumber::Flat</enum></property>
+  </widget>
+  <!-- 底部提示 -->
+  <widget class="QLabel" name="labelLockPower">
+   <property name="geometry"><rect><x>30</x><y>200</y><width>120</width><height>30</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>11</pointsize></font></property>
+   <property name="text"><string>锁定力度：</string></property>
+  </widget>
+  <widget class="QSlider" name="lockPowerSlider">
+   <property name="geometry"><rect><x>160</x><y>206</y><width>180</width><height>20</height></rect></property>
+   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+   <property name="minimum"><number>60</number></property>
+   <property name="maximum"><number>200</number></property>
+   <property name="singleStep"><number>5</number></property>
+  </widget>
+  <widget class="QLCDNumber" name="lockPowerNumber">
+   <property name="geometry"><rect><x>350</x><y>202</y><width>50</width><height>24</height></rect></property>
+   <property name="frameShape"><enum>QFrame::Box</enum></property>
+   <property name="segmentStyle"><enum>QLCDNumber::Flat</enum></property>
+   <property name="smallDecimalPoint"><bool>true</bool></property>
+   <property name="digitCount"><number>3</number></property>
+  </widget>
+  <widget class="QLabel" name="hint">
+   <property name="geometry"><rect><x>30</x><y>240</y><width>360</width><height>86</height></rect></property>
+   <property name="font"><font><family>Microsoft YaHei</family><pointsize>9</pointsize></font></property>
+   <property name="text"><string>提示：α 越小越柔和、越大越利索；死区过滤检测微抖，推荐 1~3px。
+锁定力度：每帧走剩余距离的倍数（0.6 稳 / 1.6 默认 / 2.0 最激进）。调大锁得又快又紧；太大可能左右摆，摆就降一点。</string></property>
+   <property name="wordWrap"><bool>true</bool></property>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

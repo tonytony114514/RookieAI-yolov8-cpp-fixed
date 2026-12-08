@@ -1,0 +1,44 @@
+[project]
+name = "rookieai"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Your Name",email = "you@example.com"}
+]
+license = {text = "MIT"}
+readme = "README.md"
+# kmNet 的 pyd 仓库自带 cp310/311/312/313 四个（DLLs/python_pyd/），
+# 所以 3.10~3.13 都能跑；下面这套依赖组合是在 3.12.10 上实测的，推荐 3.12。
+requires-python = ">=3.10,<3.14"
+# 与 requirements.txt 保持一致（2026-10 校准）。
+# 关键修正：pyqt6 -> pyqt5（源码只 import PyQt5）；补 torch / colorama / onnxruntime；
+# 移除源码中已无 import 的 dxcam、chardet。
+dependencies = [
+    "pyqt5 (==5.15.11)",
+    "numpy (==2.2.6)",
+    "opencv-python (==4.14.0.94)",
+    "pillow (==12.1.1)",
+    "ultralytics (==8.3.253)",
+    "torch (==2.7.1)",
+    "torchvision (==0.22.1)",
+    "onnxruntime (==1.31.0)",
+    "onnx (==1.23.2)",
+    "mss (==10.2.0)",
+    "pyautogui (==0.9.54)",
+    "pywin32 (==312)",
+    "mouse (==0.7.1)",
+    "pynput (==1.8.2)",
+    "psutil (==7.2.2)",
+    "colorama (==0.4.6)",
+    "requests (==2.34.2)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[[tool.poetry.source]]
+name = "ali"
+url = "https://mirrors.aliyun.com/pypi/simple/"
+priority = "primary"

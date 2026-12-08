@@ -1,0 +1,90 @@
+# =============================================================================
+#  RookieAI_yolov8 (v3.0.0.14) 运行环境依赖
+#  目标平台: Windows 10/11 x64 + CPython 3.12 (64-bit)  ← 推荐/实测版本
+# -----------------------------------------------------------------------------
+#  本文件由「源码实际 import」反推生成，不是照抄 pyproject.toml。
+#  pyproject.toml 原本写的是 pyqt6、且漏了 torch / colorama / onnxruntime，
+#  而代码里 import 的是 PyQt5 —— 现已按本文件同步修正。
+#  两者若有出入，以本文件为准。
+#
+#  安装:
+#      py -3.12 -m pip install -r requirements.txt
+#
+#  Python 版本:
+#      Module/control.py 会动态加载 DLLs/python_pyd/kmNet.cp{ver}-win_amd64.pyd，
+#      仓库自带 cp310 / cp311 / cp312 / cp313 四个，3.10~3.13 都能对上（3.14 没有）。
+#      下面这套组合是在 CPython 3.12.10 上实测通过的，推荐照 3.12 来。
+# =============================================================================
+
+# ---------- GUI ----------
+# 源码统一 PyQt5（RookieAI.py、customLib/*），UI 文件已转成 Qt5 枚举写法。
+# 不要同时装 PyQt6/PySide6：PyInstaller 只允许打包一种 Qt 绑定。
+PyQt5==5.15.11
+
+# ---------- 数值 / 图像 ----------
+# opencv 4.14 起要求 numpy>=2；numpy 2.2.x 是 torch 2.7 官方构建所用的版本线，
+# 能避免「torch 与 numpy 2.x ABI 不兼容」导致 numpy 不可用的问题。
+numpy==2.2.6
+opencv-python==4.14.0.94
+pillow==12.1.1
+
+# ---------- 推理框架 ----------
+ultralytics==8.3.253
+# 实测：Windows 上 PyPI 的 torch 轮子是 CPU 版（装完是 2.7.1+cpu，torch.version.cuda 为 None）。
+# 想用显卡必须换 PyTorch 官方索引的 CUDA 版：
+#   pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu126
+torch==2.7.1
+torchvision==0.22.1
+# 默认模型是 .onnx，ultralytics 走 ONNX Runtime 后端，缺了会直接加载失败。
+# 这里用 DirectML 版：
+#   · 不需要 CUDA / cuDNN，直接吃 Windows 的 DX12（NVIDIA/AMD/Intel 都行）
+#   · 实测 320 输入：CPU 版 112ms/帧 → DirectML 8ms/帧（约 14 倍）
+#   · onnxruntime-directml 与 onnxruntime 提供同一个 onnxruntime 模块，只能装一个
+# 纯 CPU 机器 / 不需要显卡加速：换成 onnxruntime==1.31.0
+onnxruntime-directml==1.24.4
+# ⚠️ 隐藏依赖：ultralytics 加载 .onnx 时会 check_requirements 检查 onnx 包，
+# 缺了它会**自动联网 pip 安装**（实测写进了全局 site-packages，不是 venv）。
+# 必须显式钉住，否则离线环境和干净 venv 都会出问题。
+onnx==1.23.2
+
+# ---------- 截屏 / 输入 / 系统 ----------
+mss==10.2.0
+pyautogui==0.9.54          # 只有源码包，安装时会现场构建，属正常现象
+pywin32==312               # win32api / win32con
+mouse==0.7.1
+pynput==1.8.2
+psutil==7.2.2
+
+# ---------- 杂项 ----------
+colorama==0.4.6            # Module/logger.py 的彩色日志
+requests==2.34.2           # Utils/revision.py 公告 / 检查更新
+
+# =============================================================================
+#  按需可选（默认不装）
+# =============================================================================
+# 1) 让默认的 .onnx 模型跑在显卡上（本机是 RTX 3060）：
+#      pip uninstall -y onnxruntime
+#      pip install onnxruntime-gpu==1.22.0    # 对应 CUDA 12.x + cuDNN 9
+#    ⚠️ onnxruntime-gpu 1.23+ 需要 CUDA 13，与 torch 的 cu126 混用容易崩。
+#    更省心的做法：把模型转成 TensorRT .engine（Tools/PT_to_TRT.py），
+#    之后连 onnxruntime 都不需要，显卡直接吃 engine。
+#
+# 2) 用 .pt 模型跑显卡（需要 CUDA 版 torch）：
+#      pip install torch==2.7.1 torchvision==0.22.1 ^
+#          --index-url https://download.pytorch.org/whl/cu126
+#    再把 Data/settings.json 的 yolo_device 设为 "0"。
+#
+# 3) 打包成 exe（build.py / RookieAI.spec 需要）：
+#      pip install "pyinstaller>=6.10"
+#
+# 4) 导出 ONNX 模型（Tools/PT_to_TRT.py 的中间产物）：onnx 已在上面主依赖里，
+#    导出只需要补 onnxslim：
+#      pip install onnxslim
+#
+# 5) PySide6 版启动器 Tools/launcher.py 是独立小工具，与主程序无关，可不装：
+#      pip install PySide6
+#
+# 6) dxcam 在源码里已无任何 import（只有 PyInstaller 的 hidden-import 残留），
+#    如无需要不必安装：
+#      pip install dxcam==0.3.0
+# =============================================================================

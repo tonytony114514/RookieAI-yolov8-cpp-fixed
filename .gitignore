@@ -1,0 +1,45 @@
+logs
+Data
+__pycache__
+.vscode
+.idea
+poetry.lock
+.venv
+venv
+*.qt6bak
+
+# ---- 模型权重不上传（本地 128MB，换机器自行放置）----
+new/
+*.onnx
+
+# ---- 第三方运行时（scrcpy 约 40MB，另行下载）----
+Tools/scrcpy-win64-v5.0.1/
+
+# ---- 验证截图 / 临时产物 ----
+images/
+_ab_tmp/
+_o.txt
+_e.txt
+_run_o.txt
+_run_e.txt
+_ftmp.py
+_dtmp.py
+*.pyc
+
+# ---- 安装包 ----
+*.exe
+*.7z
+
+# ---- 罗技驱动安装包（运行时只需要同目录的 5 个 dll，安装包约 110MB 不入库）----
+DLLs/LGmouseControl/lghub_installer*
+
+# ---- 大体积模型权重（.pt / .engine 自行放置）----
+Model/*.pt
+Model/*.engine
+
+# ---- 本地临时脚本 / 授权文件 ----
+_gh_push.ps1
+_gh_push.log
+_device.json
+_gh_o.txt
+_gh_e.txt
